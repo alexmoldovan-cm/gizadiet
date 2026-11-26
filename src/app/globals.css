@@ -1,0 +1,197 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ tokens */
+/* Fondo claro cálido, un único acento (el azul suave del logo) y dos tonos
+   discretos para comida (ámbar) y cena (lila). Todos los pares texto/fondo
+   cumplen AA: el azul del logo se usa para fondos y bordes; para TEXTO sobre
+   fondo claro se usa --acento-fuerte, más oscuro. */
+:root {
+  --marca: #2b2a28;
+  --fondo: #fbf7f0;
+  --superficie: #ffffff;
+  --superficie-2: #f3eee6;
+  --texto: #1f1c18;
+  --texto-suave: #5b544b;
+  --borde: #e3dbcf;
+  --acento: #5b74a6;
+  --acento-fuerte: #465d8c;
+  --acento-texto: #ffffff;
+  --acento-suave: #e6ebf5;
+  --comida: #fbefdf;
+  --comida-texto: #7a3f08;
+  --cena: #efe8f5;
+  --cena-texto: #573a70;
+  --aviso: #fff3d4;
+  --aviso-borde: #e5c26a;
+  --aviso-texto: #5a4200;
+  --negativo: #9e3426;
+  --negativo-suave: #f8e5e1;
+  --foco: #1d5d9b;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --marca: #f2ede5;
+    --fondo: #171512;
+    --superficie: #211e1a;
+    --superficie-2: #2b2722;
+    --texto: #f2ede5;
+    --texto-suave: #bbb2a6;
+    --borde: #3d3730;
+    --acento: #9db0dc;
+    --acento-fuerte: #b7c6e8;
+    --acento-texto: #111a2e;
+    --acento-suave: #232c40;
+    --comida: #3a2a17;
+    --comida-texto: #f6c98f;
+    --cena: #2e2439;
+    --cena-texto: #d9c3ef;
+    --aviso: #3a3016;
+    --aviso-borde: #8a7330;
+    --aviso-texto: #f4de9f;
+    --negativo: #f0a194;
+    --negativo-suave: #3e2420;
+    --foco: #8cc2ff;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-marca: var(--marca);
+  --color-fondo: var(--fondo);
+  --color-superficie: var(--superficie);
+  --color-superficie-2: var(--superficie-2);
+  --color-texto: var(--texto);
+  --color-texto-suave: var(--texto-suave);
+  --color-borde: var(--borde);
+  --color-acento: var(--acento);
+  --color-acento-fuerte: var(--acento-fuerte);
+  --color-acento-texto: var(--acento-texto);
+  --color-acento-suave: var(--acento-suave);
+  --color-comida: var(--comida);
+  --color-comida-texto: var(--comida-texto);
+  --color-cena: var(--cena);
+  --color-cena-texto: var(--cena-texto);
+  --color-aviso: var(--aviso);
+  --color-aviso-borde: var(--aviso-borde);
+  --color-aviso-texto: var(--aviso-texto);
+  --color-negativo: var(--negativo);
+  --color-negativo-suave: var(--negativo-suave);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-marca: var(--font-nunito), var(--font-inter), ui-sans-serif, sans-serif;
+}
+
+/* ------------------------------------------------------------------ base */
+/* Texto base de 18 px para leer a distancia en la cocina. */
+html {
+  font-size: 112.5%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+}
+
+:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ------------------------------------------------------------------ piezas */
+@layer components {
+  .tarjeta {
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: 1.25rem;
+  }
+
+  /* Botones: siempre ≥ 44 px de alto. */
+  .boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.1rem;
+    border-radius: 0.9rem;
+    font-weight: 600;
+    border: 1px solid var(--borde);
+    background: var(--superficie);
+    color: var(--texto);
+    text-align: center;
+    cursor: pointer;
+  }
+  .boton:hover {
+    background: var(--superficie-2);
+  }
+  .boton:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .boton-primario {
+    background: var(--acento);
+    border-color: var(--acento);
+    color: var(--acento-texto);
+  }
+  .boton-primario:hover {
+    background: var(--acento-fuerte);
+  }
+  .boton-grande {
+    min-height: 3.5rem;
+    padding: 0.75rem 1.5rem;
+    font-size: 1.1rem;
+  }
+  /* Botón de alternar: marcado = fondo de acento suave y borde de acento. */
+  .boton[aria-pressed="true"] {
+    background: var(--acento-suave);
+    border-color: var(--acento);
+    color: var(--texto);
+  }
+
+  .segmentado {
+    display: inline-flex;
+    padding: 0.25rem;
+    gap: 0.25rem;
+    border-radius: 1rem;
+    background: var(--superficie-2);
+    border: 1px solid var(--borde);
+  }
+  .segmentado > * {
+    min-height: 2.75rem;
+    padding: 0.4rem 1rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    color: var(--texto-suave);
+  }
+  .segmentado > [aria-selected="true"],
+  .segmentado > [aria-pressed="true"],
+  .segmentado > [aria-current="page"] {
+    background: var(--superficie);
+    color: var(--texto);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  }
+
+  .campo {
+    min-height: 2.75rem;
+    width: 100%;
+    padding: 0.5rem 0.9rem;
+    border-radius: 0.9rem;
+    border: 1px solid var(--borde);
+    background: var(--superficie);
+    color: var(--texto);
+  }
+  .campo::placeholder {
+    color: var(--texto-suave);
+  }
+}

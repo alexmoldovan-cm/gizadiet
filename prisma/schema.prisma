@@ -1,0 +1,99 @@
+// Esquema de "Menú de la peque".
+//
+// Las tablas y columnas están en snake_case y minúsculas (@@map / @map) para que
+// la tarea programada pueda escribir SQL a mano sin comillas.
+//
+// Además de lo que ves aquí, la migración inicial añade a mano:
+//   - CHECKs para los campos de valores fijos (tipo, valoracion, categoria, estado).
+//   - Triggers que rellenan nombre_normalizado (minúsculas, sin tildes) y dia_semana.
+// Ver prisma/migrations/*_init/migration.sql y docs/insertar-menu.sql.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Menu {
+  id                    Int          @id @default(autoincrement())
+  /// Día para el que es el menú. Único: insertar dos veces la misma fecha no duplica.
+  fecha                 DateTime     @unique @db.Date
+  /// 'lunes'…'domingo'. Lo calcula un trigger a partir de fecha.
+  diaSemana             String       @default("") @map("dia_semana")
+  prepararNocheAnterior String?      @map("preparar_noche_anterior")
+  creadoEn              DateTime     @default(now()) @map("creado_en") @db.Timestamptz(6)
+  recetas               Receta[]
+  itemsCompra           ItemCompra[]
+
+  @@map("menus")
+}
+
+model Receta {
+  id                Int       @id @default(autoincrement())
+  menuId            Int       @map("menu_id")
+  menu              Menu      @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  /// CHECK: 'COMIDA_TERMO' | 'CENA'
+  tipo              String
+  nombre            String
+  /// Lo calcula un trigger: minúsculas y sin tildes.
+  nombreNormalizado String    @default("") @map("nombre_normalizado")
+  tiempoMin         Int       @map("tiempo_min")
+  proteinaPrincipal String    @map("proteina_principal")
+  verduras          String[]  @default([])
+  /// [{ nombre, cantidad_peque, cantidad_familia, categoria }]
+  ingredientes      Json      @db.JsonB
+  /// [{ texto, minutos }] (minutos = null si el paso no tiene espera)
+  pasos             Json      @db.JsonB
+  /// Versión con el robot Delicook, o NULL si la receta es mejor a mano.
+  /// [{ texto, programa, minutos, temperatura }] (programa = null si el paso es fuera del robot)
+  pasosRobot        Json?     @map("pasos_robot") @db.JsonB
+  /// Consejos específicos del robot (inicio diferido, Recalentar antes del termo…).
+  robotNota         String?   @map("robot_nota")
+  consejoTermo      String?   @map("consejo_termo")
+  seguridad         String?
+  porQueEsCompleta  String?   @map("por_que_es_completa")
+  /// CHECK: 'LE_GUSTO' | 'NO_LE_GUSTO' | NULL
+  valoracion        String?
+  favorita          Boolean   @default(false)
+  nota              String?
+  valoradaEn        DateTime? @map("valorada_en") @db.Timestamptz(6)
+  creadaEn          DateTime  @default(now()) @map("creada_en") @db.Timestamptz(6)
+
+  @@unique([menuId, tipo])
+  @@index([nombreNormalizado])
+  @@map("recetas")
+}
+
+model ItemCompra {
+  id                Int      @id @default(autoincrement())
+  menuId            Int      @map("menu_id")
+  menu              Menu     @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  nombre            String
+  /// Lo calcula un trigger: minúsculas y sin tildes.
+  nombreNormalizado String   @default("") @map("nombre_normalizado")
+  cantidad          String?
+  /// CHECK: 'FRUTA_VERDURA' | 'CARNE_PESCADO' | 'LACTEOS_HUEVOS' | 'DESPENSA' | 'OTROS'
+  categoria         String
+  /// CHECK: 'SIN_REVISAR' | 'EN_CASA' | 'COMPRAR' | 'COMPRADO'
+  estado            String   @default("SIN_REVISAR")
+  actualizadoEn     DateTime @default(now()) @updatedAt @map("actualizado_en") @db.Timestamptz(6)
+
+  @@index([menuId])
+  @@map("items_compra")
+}
+
+model Despensa {
+  id                Int      @id @default(autoincrement())
+  nombre            String
+  /// Lo calcula un trigger. Único para no duplicar productos.
+  nombreNormalizado String   @unique @default("") @map("nombre_normalizado")
+  /// Mismos valores que items_compra.categoria
+  categoria         String   @default("DESPENSA")
+  activo            Boolean  @default(true)
+  creadoEn          DateTime @default(now()) @map("creado_en") @db.Timestamptz(6)
+
+  @@map("despensa")
+}
