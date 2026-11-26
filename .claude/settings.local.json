@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm -v)",
+      "mcp__claude_ai_Neon__list_organizations",
+      "mcp__claude_ai_Neon__list_projects",
+      "mcp__claude_ai_Neon__create_project",
+      "mcp__claude_ai_Neon__create_branch",
+      "mcp__claude_ai_Neon__get_connection_string",
+      "Bash(npx --yes create-next-app@latest scaffold --ts --tailwind --eslint --app --src-dir --import-alias \"@/*\" --use-npm --no-turbopack --yes)",
+      "Bash(grep -v \"^$\")",
+      "Bash(npm install *)",
+      "Bash(npx prisma *)",
+      "Bash(npm view *)",
+      "Bash(npx tsx *)",
+      "Bash(NODE_NO_WARNINGS=1 npx prisma db seed)",
+      "Bash(python3 -)",
+      "Bash(npx next *)",
+      "Bash(npx tsc *)",
+      "Bash(npm pkg *)",
+      "Bash(npx eslint *)",
+      "Bash(NODE_NO_WARNINGS=1 npm run build)",
+      "Bash(xargs -r ps -o pid,lstart,cmd -p)",
+      "Bash(npm test *)",
+      "Bash(file logo-menu-de-la-peque/*)",
+      "Bash(git add *)",
+      "Bash(grep -E \"^\\\\.env$|generated/|\\\\.next/|node_modules\")",
+      "Bash(git commit *)"
+    ]
+  }
+}
