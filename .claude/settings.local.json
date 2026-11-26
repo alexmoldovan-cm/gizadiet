@@ -25,7 +25,8 @@
       "Bash(file logo-menu-de-la-peque/*)",
       "Bash(git add *)",
       "Bash(grep -E \"^\\\\.env$|generated/|\\\\.next/|node_modules\")",
-      "Bash(git commit *)"
+      "Bash(git commit *)",
+      "mcp__claude_ai_Vercel__list_projects"
     ]
   }
 }
